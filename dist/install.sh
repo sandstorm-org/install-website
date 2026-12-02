@@ -88,8 +88,8 @@ fail() {
     if USE_DEFAULTS=no prompt-yesno "Hmm, installation failed. Would it be OK to send an anonymous error report to the Sandstorm team so we know something is wrong?
 It would only contain this error code: $error_code" "yes" ; then
       echo "Sending problem report..." >&2
-      local BEARER_TOKEN="4-Og3Ty2SPmpkZGnVc_8hnBGXK0JBBXDeBn_55FWixJ"
-      local API_ENDPOINT="https://alpha-api-df09d5faefd551337b59659de8ae7207.sandstorm.io"
+      local BEARER_TOKEN="jzQ6bX36ReLkUex-qezX9FxZr07qr8JyZJnPho7SIKV"
+      local API_ENDPOINT="https://api-d2480e4fbe9532c61d463d6c9d0bd481.oasis.sandstorm.org"
       local HTTP_STATUS=$(
         dotdotdot_curl \
           --silent \
@@ -1525,9 +1525,10 @@ make_runtime_directories() {
   # Make var directories.
   mkdir -p var/{log,pid,mongo} var/sandstorm/{apps,grains,downloads}
 
-  # Fresh installs should initialize directly on MongoDB 7. Existing installs are rejected by
-  # choose_install_dir(), so this does not mark an old MongoDB 2.6 database as migrated.
-  if [ ! -e var/mongo/version ]; then
+  # Fresh installs of a MongoDB 7-capable bundle should initialize directly on MongoDB 7.
+  # A local bundle may intentionally be an older release (for example, the build-308 upgrade
+  # fixture), in which case writing this marker would later skip the required 2.6 -> 7 migration.
+  if [ -x "$BUILD_DIR/bin/mongod7" ] && [ ! -e var/mongo/version ]; then
     echo "7" > var/mongo/version
   fi
 
